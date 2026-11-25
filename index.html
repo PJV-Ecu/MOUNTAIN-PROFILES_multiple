@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOPO // TERMINAL — Global Elevation Profile &amp; Art Studio</title>
+
+  <!-- Monospaced Terminal Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Leaflet Interactive Map -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== LEFT CONTROL DOCK ==================== -->
+    <aside class="sidebar">
+      <header class="brand-header">
+        <h1 class="brand-title">&gt; TOPO // TERMINAL</h1>
+        <div class="brand-sub">Global Geodesic Elevation Profiles &amp; Art Generator</div>
+      </header>
+
+      <div class="sidebar-scroll">
+        <!-- 1. Landmark Presets -->
+        <section class="panel-section">
+          <div class="section-header">
+            <span class="section-title">1 · Landmark Examples</span>
+            <span class="badge">READY TO USE</span>
+          </div>
+          <select id="preset-select" aria-label="Landmark Preset Collection">
+            <option value="ecuador_andes">Ecuadorian Andes (8 Volcanoes)</option>
+            <option value="world_volcanoes">World Volcanoes (Shield vs. Cone)</option>
+            <option value="iconic_summits">Iconic Summits &amp; Great Ranges</option>
+            <option value="calderas_canyons">Calderas &amp; Canyons (2-Point Transects)</option>
+            <option value="custom">— Custom Configuration —</option>
+          </select>
+          <p id="preset-description" class="preset-desc"></p>
+        </section>
+
+        <!-- 2. Multi-Transect Builder -->
+        <section class="panel-section">
+          <div class="section-header">
+            <span class="section-title">2 · Coordinate Transects</span>
+            <span id="transect-count-badge" class="badge">0/0 ACTIVE</span>
+          </div>
+
+          <div class="quick-add-bar">
+            <button type="button" id="btn-add-twopoint" class="btn" title="Add a two-point (Point A -> Point B) transect">
+              + 2-Point (A→B)
+            </button>
+            <button type="button" id="btn-add-peak" class="btn" title="Add a single summit coordinate + scan radius">
+              + Peak ± Radius
+            </button>
+            <button type="button" id="btn-open-bulk" class="btn subtle" title="Bulk paste CSV or multiple coordinate rows">
+              CSV
+            </button>
+            <button type="button" id="btn-clear-all" class="btn subtle" title="Remove all transects">
+              Clear
+            </button>
+          </div>
+
+          <div id="transect-list" class="transect-list"></div>
+        </section>
+
+        <!-- 3. Alignment, Aesthetic & Sampling Controls -->
+        <section class="panel-section">
+          <div class="section-header">
+            <span class="section-title">3 · Alignment &amp; Art Styling</span>
+          </div>
+
+          <div class="controls-grid">
+            <div class="split-two">
+              <label class="field-label">
+                <span>X-Axis Alignment</span>
+                <select id="select-alignment">
+                  <option value="summit">Summit Centered (0 km)</option>
+                  <option value="midpoint">Midpoint Centered (0 km)</option>
+                  <option value="start">Start Aligned (0 → D km)</option>
+                </select>
+              </label>
+
+              <label class="field-label">
+                <span>Profile Layout</span>
+                <select id="select-layout">
+                  <option value="overlaid">Overlaid Comparison</option>
+                  <option value="stacked">Stacked Ridgeline</option>
+                </select>
+              </label>
+            </div>
+
+            <div id="ridge-spacing-wrap" class="field-label hidden">
+              <span>Ridgeline Vertical Offset</span>
+              <input type="range" id="range-ridge-spacing" min="0.06" max="0.35" step="0.01" value="0.16" />
+            </div>
+
+            <div class="split-two">
+              <label class="field-label">
+                <span>Visual Theme</span>
+                <select id="select-theme">
+                  <option value="terminal_neon">Retro Terminal (Neon)</option>
+                  <option value="crt_green">Classic CRT Green</option>
+                  <option value="crt_amber">Amber Phosphor</option>
+                  <option value="minimal_print">Archival Print (Light)</option>
+                </select>
+              </label>
+
+              <label class="field-label">
+                <span>Units</span>
+                <select id="select-units">
+                  <option value="metric">Metric (m / km)</option>
+                  <option value="imperial">Imperial (ft / mi)</option>
+                </select>
+              </label>
+            </div>
+
+            <label class="field-label">
+              <span>Chart Header Title</span>
+              <input type="text" id="input-title" placeholder="> A profile of eight volcanoes in Ecuador" />
+            </label>
+
+            <label class="field-label">
+              <span>Subtitle / Author Annotation</span>
+              <input type="text" id="input-subtitle" placeholder="> An analysis by ..." />
+            </label>
+
+            <div class="split-two">
+              <label class="field-label">
+                <span>Points per Transect</span>
+                <select id="select-samples">
+                  <option value="400">Fast (400 pts)</option>
+                  <option value="800" selected>Standard (800 pts)</option>
+                  <option value="1600">High Detail (1,600 pts)</option>
+                </select>
+              </label>
+
+              <label class="field-label">
+                <span>DEM Resolution</span>
+                <select id="select-zoom">
+                  <option value="auto" selected>Adaptive (Auto)</option>
+                  <option value="14">Ultra Fine (z14 ~10m)</option>
+                  <option value="13">Fine (z13 ~19m)</option>
+                  <option value="12">Balanced (z12 ~38m)</option>
+                  <option value="11">Regional (z11 ~76m)</option>
+                  <option value="10">Continental (z10 ~152m)</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="checkbox-grid">
+              <label class="check-item">
+                <input type="checkbox" id="check-clamp-sea" checked />
+                <span>Clamp ocean &lt; 0m</span>
+              </label>
+              <label class="check-item">
+                <input type="checkbox" id="check-glow" checked />
+                <span>Phosphor glow</span>
+              </label>
+              <label class="check-item">
+                <input type="checkbox" id="check-summit-labels" checked />
+                <span>Summit heights</span>
+              </label>
+              <label class="check-item">
+                <input type="checkbox" id="check-name-labels" checked />
+                <span>Right name labels</span>
+              </label>
+            </div>
+          </div>
+        </section>
+      </div>
+    </aside>
+
+    <!-- ==================== RIGHT MAIN STAGE ==================== -->
+    <main class="main-stage">
+      <!-- Top Action & Export Bar -->
+      <div class="top-toolbar">
+        <div class="toolbar-group">
+          <div id="status-pill" class="status-pill">
+            <span id="status-dot" class="dot ok"></span>
+            <span id="status-text">INITIALIZING...</span>
+          </div>
+          <button type="button" id="btn-refresh-live" class="btn" title="Re-fetch live elevation tiles for all active transects">
+            ↻ Fetch Live DEM
+          </button>
+        </div>
+
+        <div class="toolbar-group">
+          <button type="button" class="btn active" data-view-mode="split">Split View</button>
+          <button type="button" class="btn" data-view-mode="chart">Chart Focus</button>
+          <button type="button" class="btn" data-view-mode="map">Map Focus</button>
+        </div>
+
+        <div class="toolbar-group">
+          <button type="button" id="btn-export-png" class="btn primary" title="Download 16×9 300-DPI PNG (4800×2700px)">
+            ⬇ PNG (300 DPI)
+          </button>
+          <button type="button" id="btn-export-svg" class="btn" title="Download scalable vector SVG for Illustrator / print">
+            ⬇ SVG
+          </button>
+          <button type="button" id="btn-export-csv" class="btn" title="Export elevation data table as CSV">
+            ⬇ CSV
+          </button>
+          <button type="button" id="btn-share-link" class="btn" title="Copy a self-contained shareable URL with current coordinates">
+            🔗 Share Link
+          </button>
+        </div>
+      </div>
+
+      <!-- Split Viewport: Elevation Profile + Interactive Map -->
+      <div id="viewport-grid" class="viewport-grid" data-layout="split">
+        <!-- Elevation Chart Pane -->
+        <div class="chart-pane">
+          <div id="chart-canvas-wrap" class="chart-canvas-wrap"></div>
+        </div>
+
+        <!-- Interactive Map Pane -->
+        <div class="map-pane">
+          <div class="map-toolbar">
+            <div class="map-toolbar-left">
+              <button type="button" id="btn-map-draw-twopoint" class="btn">
+                ⊕ Click 2 Points (New A→B)
+              </button>
+              <button type="button" id="btn-map-draw-peak" class="btn">
+                ▲ Click Summit (Peak ± R)
+              </button>
+              <label style="font-size:11px;color:var(--text-muted);display:inline-flex;align-items:center;gap:4px;">
+                R(km):
+                <input type="number" id="input-pick-radius" min="1" max="1000" value="40" style="width:58px;" />
+              </label>
+              <select id="select-pick-bearing" title="Default azimuth for Peak ± Radius">
+                <option value="90" selected>W → E (90°)</option>
+                <option value="180">N → S (180°)</option>
+                <option value="45">SW → NE (45°)</option>
+                <option value="135">NW → SE (135°)</option>
+              </select>
+            </div>
+
+            <div class="map-toolbar-right">
+              <button type="button" id="btn-map-fit" class="btn subtle">Fit Transects</button>
+              <select id="select-basemap" aria-label="Map Basemap">
+                <option value="dark_topo" selected>Dark Terminal Topo</option>
+                <option value="dark_minimal">Dark Minimal Canvas</option>
+                <option value="topo">Topographic (Contours)</option>
+                <option value="satellite">Satellite Imagery</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="map-pick-banner" class="map-pick-banner hidden">
+            <span id="map-pick-msg">Click on the map...</span>
+            <button type="button" id="btn-map-cancel-pick" class="btn-tiny">Cancel (Esc)</button>
+          </div>
+
+          <div id="leaflet-map" class="leaflet-container-box"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Bulk CSV / Multi-Coordinate Paste Modal -->
+  <div id="bulk-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span class="modal-title">&gt; BULK COORDINATE / CSV IMPORT</span>
+        <button type="button" id="btn-close-bulk" class="icon-btn">✕</button>
+      </div>
+      <div class="modal-help">
+        Paste one transect per line in either format:<br />
+        • <strong>Two-Point (A → B):</strong> <code>Name, startLat, startLon, endLat, endLon</code><br />
+        • <strong>Peak + Radius:</strong> <code>Name, peakLat, peakLon, radiusKm, bearingDeg</code>
+      </div>
+      <textarea id="bulk-textarea" rows="8" spellcheck="false">Chimborazo, -1.4693, -78.8175, 40, 90
+Cotopaxi, -0.6773, -78.4363, 40, 90
+Quilotoa Rim-to-Rim, -0.8585, -78.9950, -0.8585, -78.8150</textarea>
+      <div class="modal-actions">
+        <button type="button" id="btn-import-bulk-append" class="btn">Append to List</button>
+        <button type="button" id="btn-import-bulk-replace" class="btn primary">Replace List &amp; Generate</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-banner" class="toast-banner hidden"></div>
+
+  <!-- Scripts (Classic defer loading so app works both on static hosts AND direct file:// double-click) -->
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+    defer
+  ></script>
+  <script src="js/cached-ecuador.js" defer></script>
+  <script src="js/geodesy.js" defer></script>
+  <script src="js/elevation.js" defer></script>
+  <script src="js/presets.js" defer></script>
+  <script src="js/chart.js" defer></script>
+  <script src="js/map.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>
