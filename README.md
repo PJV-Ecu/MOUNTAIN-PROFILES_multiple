@@ -1,6 +1,9 @@
 # TOPO // TERMINAL — Global Elevation Profile & Art Studio
 
-A self-contained, zero-backend web application evolved from `ecuador_peaks_terminal.R` for generating geodesic mountain, volcano, caldera, and canyon elevation profiles anywhere on Earth.
+A self-contained, zero-backend web application evolved from `[https://github.com/owner/repo](https://github.com/PJV-Ecu/elevationProfileR.R))` for generating geodesic mountain, volcano, caldera, and canyon elevation profiles anywhere on Earth.
+
+
+https://github.com/user-attachments/assets/fdb7ba68-3cee-44a8-bc5a-27956bedc37e
 
 ## Key Capabilities
 
