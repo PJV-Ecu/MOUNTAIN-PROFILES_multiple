@@ -534,17 +534,20 @@ button {
 }
 
 .viewport-grid[data-layout="chart"] {
-  grid-template-rows: 1fr 0px;
+  grid-template-rows: minmax(0, 1fr);
 }
 .viewport-grid[data-layout="chart"] .map-pane {
   display: none;
 }
 
 .viewport-grid[data-layout="map"] {
-  grid-template-rows: 0px 1fr;
+  grid-template-rows: minmax(0, 1fr);
 }
 .viewport-grid[data-layout="map"] .chart-pane {
   display: none;
+}
+.viewport-grid[data-layout="map"] .map-pane {
+  border-top: none;
 }
 
 .chart-pane {
@@ -629,6 +632,7 @@ button {
   border-top: 1px solid var(--border-dim);
   display: flex;
   flex-direction: column;
+  height: 100%;
   min-height: 0;
 }
 

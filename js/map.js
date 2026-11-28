@@ -110,9 +110,17 @@
     }
 
     invalidateSize() {
-      if (this.map) {
-        setTimeout(() => this.map.invalidateSize(), 60);
-      }
+      if (!this.map) return;
+      const syncSize = () => {
+        if (!this.map || !this.containerEl || this.containerEl.clientHeight === 0) return;
+        this.map.invalidateSize({ animate: false });
+        if (this._needsFitOnShow) {
+          this._needsFitOnShow = false;
+          this.fitCurrentLayers();
+        }
+      };
+      requestAnimationFrame(syncSize);
+      setTimeout(syncSize, 80);
     }
 
     startPickMode(mode, targetId = null) {
@@ -304,6 +312,10 @@
 
     fitToPoints(points) {
       if (!this.map || !points || points.length === 0) return;
+      if (!this.containerEl || this.containerEl.clientHeight === 0) {
+        this._needsFitOnShow = true;
+        return;
+      }
       const bounds = window.L.latLngBounds(points);
       if (bounds.isValid()) {
         this.map.fitBounds(bounds, { padding: [34, 34], maxZoom: 12 });
