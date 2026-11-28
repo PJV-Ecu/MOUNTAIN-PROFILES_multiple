@@ -2,3 +2,9 @@
 .RData
 Workspace.RData
 .DS_Store
+
+# Local promo video studio & exported videos
+promo.html
+js/promo.js
+*.mp4
+*.webm
