@@ -40,3 +40,21 @@ Upload or connect this folder (`index.html`, `css/`, `js/`) to any static host:
 - **GitHub Pages**: Push this repository to GitHub → *Settings → Pages → Deploy from branch (`main` / root)*.
 - **Netlify Drop**: Drag and drop the project folder onto `https://app.netlify.com/drop` for an instant public URL.
 - **Cloudflare Pages / Vercel**: Import the repository with **Build Command: *(none)*** and **Output Directory: `.`**.
+
+## How to Cite
+
+If you use **TOPO // TERMINAL** (or the accompanying R script) for research, teaching, presentations, maps, or artwork, please cite this repository as follows:
+
+**APA / Text Format:**
+> Jarrín-V., P. (2026). *TOPO // TERMINAL: Global Elevation Profile & Art Studio* [Computer software]. GitHub. https://github.com/PJV-Ecu/MOUNTAIN-PROFILES_multiple
+
+**BibTeX:**
+```bibtex
+@software{jarrinv2026topoterminal,
+  author       = {Jarr{\'i}n-V., Pablo},
+  title        = {{TOPO // TERMINAL: Global Elevation Profile \& Art Studio}},
+  year         = {2026},
+  publisher    = {GitHub},
+  url          = {https://github.com/PJV-Ecu/MOUNTAIN-PROFILES_multiple}
+}
+```
